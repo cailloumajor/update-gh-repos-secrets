@@ -1,6 +1,7 @@
 [tools]  # tombi: format.rules.table-keys-order = "ascending"
 bats = "latest"
 betterleaks = "latest"
+cocogitto = "latest"
 editorconfig-checker = "latest"
 gh = "latest"
 "github:mhersson/mpls" = "latest"
