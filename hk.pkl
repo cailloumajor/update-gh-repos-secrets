@@ -1,21 +1,20 @@
 amends "package://github.com/jdx/hk/releases/download/v2.8.0/hk@2.8.0#/Config.pkl"
 
 import "package://github.com/jdx/hk/releases/download/v2.8.0/hk@2.8.0#/Builtins.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.8.0/hk@2.8.0#/Config.pkl"
 
 steps {
   ["betterleaks"] = Builtins.betterleaks
   ["editorconfig-checker"] = Builtins.editorconfig_checker
-  ["gofumpt"] = (Builtins.go_fumpt) {
-    check = "gofumpt -d {{files}}"
-  }
-  ["goimports"] = Builtins.go_imports
-  ["golangci-lint"] = Builtins.golangci_lint
-  ["go-mod-tidy"] = Builtins.gomod_tidy
   ["hadolint"] = Builtins.hadolint
   ["jactionlint"] = Builtins.jactionlint
   ["pkl"] = Builtins.pkl
   ["pkl-format"] = Builtins.pkl_format
   ["rumdl"] = Builtins.rumdl
+  ["shellcheck"] = (Builtins.shellcheck) {
+    match_any =
+      super.match_any.add(new Config.FileSelector { glob = List("**/*.bats", "tests/mocks/gh") })
+  }
   ["tombi"] = Builtins.tombi
   ["typos"] = Builtins.typos
 }
