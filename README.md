@@ -1,15 +1,57 @@
 # GitHub repositories secrets updater
 
-Uses [GitHub Go SDK](https://github.com/octokit/go-sdk) to find repositories for an user authenticated with an access
-token, that are active and not forks, and update a secret if they already have a value for it.
+The script checks every page of repositories owned by the authenticated user,
+skips archived and disabled repositories, and lists GitHub Actions secret names.
 
-## Inputs
+## Usage
 
-Required options are taken from environment variables, as below. The environment variables are expected to be
-configured in mise local configuration (`mise.local.toml`).
+The recommended way to run the updater is `mise run update`.
+This command loads the project environment, including variables defined in
+`mise.local.toml`, and runs the script with the project's version of GitHub CLI (`gh`).
 
-* `AUTH_TOKEN`: the GitHub PAT with following permissions
-  * "Metadata" repository permissions (read);
-  * "Secrets" repository permissions (read and write).
-* `SECRET_NAME`: the secret name;
-* `SECRET_VALUE`: the secret value to set.
+You can also run `./update.sh` directly if Bash, `gh` and the required environment variables
+are already available in your shell.
+
+Both commands write secrets by default. Set `DRY_RUN=true` to preview the selection.
+
+## Configuration
+
+* `AUTH_TOKEN` must allow reading repository metadata and secrets, plus writing secrets for updates.
+* `SECRET_NAME` names the secret to create or overwrite.
+* `FILTER_SECRET_NAME` selects repositories that already have this secret. It defaults to `SECRET_NAME`,
+  so existing configurations update only repositories that already have the target secret.
+* Set either `SECRET_VALUE` or `SECRET_VALUE_FILE` for updates. The script passes the text to
+  `gh secret set` on standard input, preserving trailing newlines. Empty values and files are rejected.
+* `DRY_RUN=true` lists matching repositories and their count without reading the file or writing secrets.
+  No value is required. The default is `false`.
+
+## Preview the GitHub App migration
+
+Set `AUTH_TOKEN` in your shell or in `mise.local.toml`. Check that your mise configuration
+does not override the migration variables below or supply a conflicting secret value.
+
+```bash
+unset SECRET_VALUE SECRET_VALUE_FILE
+export FILTER_SECRET_NAME=RELEASE_PLEASE_TOKEN
+export SECRET_NAME=RELEASE_APP_PRIVATE_KEY
+DRY_RUN=true mise run update
+```
+
+Check the nine expected repository names before applying. To apply, run this in the same shell.
+
+```bash
+DRY_RUN=false SECRET_VALUE_FILE=/secure/path/app.pem mise run update
+```
+
+The script evaluates the filter again and leaves `RELEASE_PLEASE_TOKEN` intact.
+A listing error stops the script. Failed writes are logged and processing continues.
+The command exits with a nonzero status if any write failed.
+
+## Tests
+
+Run `mise run test` (Bats) for offline tests with a fake GitHub CLI or `mise run ci` to include lint checks.
+
+## Markdown preview in Helix
+
+With the mise environment active, opening a Markdown file in Helix automatically launches
+a live preview in your default browser via `mpls`.

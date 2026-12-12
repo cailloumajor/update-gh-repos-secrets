@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -eu
+[[ $GH_TOKEN == dummy ]]
+case "$*" in
+    "api --paginate /user/repos?"*) printf '%s\n' org/one org/skip org/two ;;
+    "api --paginate /repos/org/skip/actions/secrets?"*) echo TARGET_SUFFIX ;;
+    "api --paginate /repos/"*)
+        [[ ${FAIL:-} != read ]] || exit 1
+        echo "${FILTER_SECRET_NAME:-TARGET}"
+        ;;
+    "secret set TARGET --repo "*)
+        echo "$5" >> "${calls:?}"
+        cmp -s "${expected:?}" -
+        [[ ${FAIL:-} != "$5" ]]
+        ;;
+    *) exit 2 ;;
+esac

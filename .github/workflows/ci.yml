@@ -30,7 +30,7 @@ jobs:
           do_not_skip: '["pull_request", "release", "workflow_dispatch", "schedule"]'
           skip_after_successful_duplicate: true
   tests:
-    name: Code quality, unit tests and code coverage
+    name: Code quality and Bash tests
     permissions:
       contents: read
     runs-on: ubuntu-latest
