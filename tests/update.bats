@@ -4,8 +4,9 @@ setup() {
     script="$BATS_TEST_DIRNAME/../update.sh"
     export PATH="$BATS_TEST_DIRNAME/mocks:$PATH"
     [[ $(command -v gh) == "$BATS_TEST_DIRNAME/mocks/gh" ]]
-    export AUTH_TOKEN=dummy SECRET_NAME=TARGET DRY_RUN=false
+    export SECRET_NAME=TARGET DRY_RUN=false
     export calls="$BATS_TEST_TMPDIR/calls" expected="$BATS_TEST_TMPDIR/value"
+    unset GH_TOKEN GITHUB_TOKEN EXPECTED_GH_TOKEN
     unset SECRET_VALUE SECRET_VALUE_FILE FILTER_SECRET_NAME FAIL
 }
 
@@ -94,4 +95,11 @@ setup() {
     [ "$status" -eq 1 ]
     [[ $output == *'1 writes failed'* ]]
     diff -u <(printf 'org/one\norg/two\n') "$calls"
+}
+
+@test "preserves GH_TOKEN for GitHub CLI in CI" {
+    export GH_TOKEN=dummy EXPECTED_GH_TOKEN=dummy DRY_RUN=true
+    run "$script"
+    [ "$status" -eq 0 ]
+    [[ $output == *'2 repositories matched TARGET'* ]]
 }

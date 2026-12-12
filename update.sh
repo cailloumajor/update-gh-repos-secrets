@@ -6,8 +6,6 @@ die() {
     exit 1
 }
 
-# Keep AUTH_TOKEN as the caller-facing option. gh reads GH_TOKEN.
-export GH_TOKEN="${AUTH_TOKEN:?AUTH_TOKEN is required}"
 : "${SECRET_NAME:?SECRET_NAME is required}"
 
 # By default, only update repositories that already have the target secret.
@@ -26,9 +24,9 @@ if [[ -n ${SECRET_VALUE_FILE:-} && -n ${SECRET_VALUE:-} ]]; then
     die 'Set only one of SECRET_VALUE and SECRET_VALUE_FILE'
 fi
 
-# Keep the value in the shell and drop the original variables before running gh.
+# Keep the value in the shell and drop the original variable before running gh.
 value=${SECRET_VALUE:-}
-unset SECRET_VALUE AUTH_TOKEN
+unset SECRET_VALUE
 
 # A preview only needs secret names, so it can run without the private key.
 if ! "$dry_run"; then

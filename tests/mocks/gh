@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -eu
-[[ $GH_TOKEN == dummy ]]
+[[ ${GH_TOKEN-} == "${EXPECTED_GH_TOKEN-}" ]]
 case "$*" in
     "api --paginate /user/repos?"*) printf '%s\n' org/one org/skip org/two ;;
     "api --paginate /repos/org/skip/actions/secrets?"*) echo TARGET_SUFFIX ;;

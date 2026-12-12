@@ -16,7 +16,9 @@ Both commands write secrets by default. Set `DRY_RUN=true` to preview the select
 
 ## Configuration
 
-* `AUTH_TOKEN` must allow reading repository metadata and secrets, plus writing secrets for updates.
+Authenticate with `gh auth login` locally or set `GH_TOKEN` in CI. The account must be able to
+read repository metadata and list Actions secrets. Applying updates also requires write access to secrets.
+
 * `SECRET_NAME` names the secret to create or overwrite.
 * `FILTER_SECRET_NAME` selects repositories that already have this secret. It defaults to `SECRET_NAME`,
   so existing configurations update only repositories that already have the target secret.
@@ -27,21 +29,20 @@ Both commands write secrets by default. Set `DRY_RUN=true` to preview the select
 
 ## Preview the GitHub App migration
 
-Set `AUTH_TOKEN` in your shell or in `mise.local.toml`. Check that your mise configuration
-does not override the migration variables below or supply a conflicting secret value.
+Add these settings to the `[env]` section of `mise.local.toml` in the project root.
+Git ignores this file. Replace the key path with your own and leave `SECRET_VALUE` unset.
 
-```bash
-unset SECRET_VALUE SECRET_VALUE_FILE
-export FILTER_SECRET_NAME=RELEASE_PLEASE_TOKEN
-export SECRET_NAME=RELEASE_APP_PRIVATE_KEY
-DRY_RUN=true mise run update
+```toml
+[env]
+FILTER_SECRET_NAME = "RELEASE_PLEASE_TOKEN"
+SECRET_NAME = "RELEASE_APP_PRIVATE_KEY"
+SECRET_VALUE_FILE = "/secure/path/app.pem"
+DRY_RUN = "true"
 ```
 
-Check the nine expected repository names before applying. To apply, run this in the same shell.
-
-```bash
-DRY_RUN=false SECRET_VALUE_FILE=/secure/path/app.pem mise run update
-```
+Run `mise run update` and check that the preview lists the nine expected repositories.
+To apply the update, change `DRY_RUN` to `"false"` in the file and run `mise run update` again.
+Restore `DRY_RUN = "true"` afterward so the next run previews the selection.
 
 The script evaluates the filter again and leaves `RELEASE_PLEASE_TOKEN` intact.
 A listing error stops the script. Failed writes are logged and processing continues.
