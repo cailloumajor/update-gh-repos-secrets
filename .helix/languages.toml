@@ -8,3 +8,7 @@ auto-format = true
 
 [language-server.mpls]
 command = "mpls"
+
+[language-server.pkl-lsp]
+command = "pkl-lsp"
+args = ["--stdio"]
